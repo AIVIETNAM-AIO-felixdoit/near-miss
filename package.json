@@ -1,0 +1,11 @@
+{
+  "name": "near-miss",
+  "version": "1.0.0",
+  "private": true,
+  "description": "See which SamTrans buses just miss their Caltrain, by how many minutes, and what a small schedule shift would fix.",
+  "license": "MIT",
+  "scripts": {
+    "data": "python scripts/build_data.py",
+    "test": "node --test tests/core.test.js tests/data.test.js && python -m unittest discover tests"
+  }
+}

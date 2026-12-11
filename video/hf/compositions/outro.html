@@ -1,0 +1,60 @@
+<template>
+  <style>@font-face{font-family:'Archivo';src:url('assets/fonts/archivo.woff2') format('woff2');font-weight:400 900;font-stretch:62% 125%;}
+#root{position:absolute;inset:0;background:#f3efe6;color:#16181d;font-family:'Archivo',sans-serif;overflow:hidden}
+.mono{font-family:'JetBrains Mono',monospace}
+
+#outro-wrap{position:absolute;inset:0;background:#16181d}
+#ou-svg{position:absolute;left:0;top:700px;width:1920px;height:300px}
+#ou-c{position:absolute;left:0;right:0;top:250px;text-align:center}
+#ou-board{display:inline-flex;align-items:center;gap:30px;padding:34px 56px 30px;background:#0c0d10;border:2px solid #2b2e35;border-radius:22px;color:#f2b134;font:700 120px/1 'JetBrains Mono';letter-spacing:.16em}
+#ou-dot{width:38px;height:38px;border-radius:50%;background:#d2452f}
+#ou-t{margin-top:40px;color:#f3efe6;font-size:56px;font-weight:800;font-stretch:85%}
+#ou-u{margin-top:26px;color:#c9c4b8;font:600 32px 'JetBrains Mono'}
+#ou-h{margin-top:14px;color:#a5a29a;font:500 28px 'JetBrains Mono';letter-spacing:.06em}
+</style>
+  <div id="root" data-composition-id="outro" data-width="1920" data-height="1080">
+
+    <div id="outro-wrap">
+      <svg id="ou-svg" viewBox="0 0 1920 300"></svg>
+      <div id="ou-c">
+        <div id="ou-board"><span id="ou-dot"></span>NEAR MISS</div>
+        <div id="ou-t">A few minutes can save half an hour.</div>
+        <div id="ou-u">aivietnam-aio-felixdoit.github.io/near-miss</div>
+        <div id="ou-h">PENINSULA INNOVATION HACKATHON · 2026</div>
+      </div>
+    </div>
+
+  </div>
+  <script>
+    const CUES = [[1.2, 4.25]];
+    const D = 8.85;
+    const tl = gsap.timeline({ paused: true });
+    const S = (i) => CUES[i][0];
+    const E = (i) => CUES[i][0] + CUES[i][1];
+    // the whole scene fades in over the previous one
+    if ("outro" !== "intro") tl.fromTo("#outro-wrap", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 0);
+
+    const NS = "http://www.w3.org/2000/svg";
+    const s = document.getElementById("ou-svg");
+    const mk = (tag, a) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); s.appendChild(e); return e; };
+    mk("line", { x1: 0, x2: 1920, y1: 60, y2: 60, stroke: "#4a4d55", "stroke-width": 2 });
+    mk("line", { x1: 0, x2: 1920, y1: 240, y2: 240, stroke: "#4a4d55", "stroke-width": 2 });
+    const paths = [];
+    for (let i = 0; i < 9; i++) {
+      const x = 120 + i * 210;
+      mk("line", { x1: x + 60, x2: x + 60, y1: 222, y2: 258, stroke: "#c9c4b8", "stroke-width": 4 });
+      const p = mk("path", { d: `M${x},60 C${x},140 ${x + 60},160 ${x + 60},240`, fill: "none", stroke: "#1f8a5b", "stroke-width": 5 });
+      mk("circle", { cx: x, cy: 60, r: 12, fill: "#2b59d6" });
+      paths.push(p);
+    }
+    paths.forEach((p, i) => { const L = p.getTotalLength(); tl.fromTo(p, { strokeDasharray: L, strokeDashoffset: L }, { strokeDashoffset: 0, duration: 0.8, ease: "none" }, 0.4 + i * 0.12); });
+    tl.fromTo("#ou-board", { opacity: 0, y: 40, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: "expo.out" }, 0.3);
+    tl.fromTo("#ou-t", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, S(0) + 0.2);
+    tl.fromTo("#ou-u", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, S(0) + 1.0);
+    tl.fromTo("#ou-h", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, S(0) + 1.4);
+    tl.fromTo("#ou-dot", { opacity: 1 }, { opacity: 0.3, duration: 0.6, ease: "sine.inOut", yoyo: true, repeat: 5 }, 1.0);
+    tl.fromTo("#ou-c", { scale: 1 }, { scale: 1.03, duration: D, ease: "sine.inOut" }, 0);
+
+    window.__timelines["outro"] = tl;
+  </script>
+</template>

@@ -1,0 +1,108 @@
+<template>
+  <style>@font-face{font-family:'Archivo';src:url('assets/fonts/archivo.woff2') format('woff2');font-weight:400 900;font-stretch:62% 125%;}
+#root{position:absolute;inset:0;background:#f3efe6;color:#16181d;font-family:'Archivo',sans-serif;overflow:hidden}
+.mono{font-family:'JetBrains Mono',monospace}
+
+#intro-wrap{position:absolute;inset:0}
+#intro-cam{position:absolute;inset:0;transform-origin:50% 50%}
+.lane-l{position:absolute;left:150px;font:600 22px 'JetBrains Mono';letter-spacing:.14em;color:#8a8c92}
+#intro-svg{position:absolute;left:0;top:0;width:1920px;height:1080px}
+#intro-title{position:absolute;left:0;right:0;top:330px;text-align:center}
+#intro-board{display:inline-flex;align-items:center;gap:30px;padding:34px 56px 30px;background:#0c0d10;border-radius:22px;color:#f2b134;font:700 120px/1 'JetBrains Mono';letter-spacing:.16em;box-shadow:0 30px 80px rgba(0,0,0,.25)}
+#intro-dot{width:38px;height:38px;border-radius:50%;background:#d2452f}
+#intro-sub{margin-top:34px;font-size:40px;font-weight:600;font-stretch:90%;color:#16181d}
+#intro-veil{position:absolute;inset:0;background:#f3efe6;opacity:0}
+#intro-title{opacity:1}
+#intro-cap{position:absolute;left:150px;top:120px;font-weight:800;font-stretch:80%;font-size:64px}
+#intro-cap small{display:block;font:500 30px 'JetBrains Mono';color:#4a4d55;margin-top:10px;letter-spacing:.04em}
+</style>
+  <div id="root" data-composition-id="intro" data-width="1920" data-height="1080">
+
+    <div id="intro-wrap">
+      <div id="intro-cam">
+        <svg id="intro-svg" viewBox="0 0 1920 1080"></svg>
+      </div>
+      <div id="intro-cap">Belmont Caltrain<small>Route 260 bus  ·  southbound train</small></div>
+      <div id="intro-veil"></div>
+      <div id="intro-title">
+        <div id="intro-board"><span id="intro-dot"></span><span>NEAR MISS</span></div>
+        <div id="intro-sub">Every SamTrans to Caltrain transfer, minute by minute.</div>
+      </div>
+    </div>
+
+  </div>
+  <script>
+    const CUES = [[1.0, 3.8], [5.3, 3.84], [9.64, 3.04]];
+    const D = 17.08;
+    const tl = gsap.timeline({ paused: true });
+    const S = (i) => CUES[i][0];
+    const E = (i) => CUES[i][0] + CUES[i][1];
+    // the whole scene fades in over the previous one
+    if ("intro" !== "intro") tl.fromTo("#intro-wrap", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 0);
+
+    // Draw a timeline: 6:30am to 11:30am. Bus at :27/:57, train at :01/:31.
+    const svg = document.getElementById("intro-svg");
+    const NS = "http://www.w3.org/2000/svg";
+    const mk = (tag, a) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); svg.appendChild(e); return e; };
+    const T0 = 390, T1 = 690, X0 = 340, X1 = 1800;
+    const x = (m) => X0 + (m - T0) / (T1 - T0) * (X1 - X0);
+    const TOP = 430, BOT = 720;
+    for (let m = 420; m <= 690; m += 30) {
+      mk("line", { x1: x(m), x2: x(m), y1: 360, y2: 800, stroke: "#d9d2c3", "stroke-width": 2 });
+      const tx = mk("text", { x: x(m), y: 850, "text-anchor": "middle", "font-family": "JetBrains Mono", "font-size": 28, fill: "#5e6066" });
+      const h = Math.floor(m / 60), mm = m % 60; tx.textContent = (h > 12 ? h - 12 : h) + (mm ? ":30" : "") + "am";
+    }
+    mk("line", { x1: X0 - 20, x2: X1 + 40, y1: TOP, y2: TOP, stroke: "#16181d", "stroke-width": 2 });
+    mk("line", { x1: X0 - 20, x2: X1 + 40, y1: BOT, y2: BOT, stroke: "#16181d", "stroke-width": 2 });
+    const lab = (y, s) => { const e = mk("text", { x: 120, y: y + 8, "font-family": "JetBrains Mono", "font-size": 28, "letter-spacing": 3, fill: "#5e6066" }); e.textContent = s; };
+    lab(TOP, "BUS ARRIVES"); lab(BOT, "TRAIN LEAVES");
+    const buses = [417, 447, 477, 507, 537, 567, 597, 627, 657, 687];
+    const trains = [391, 421, 451, 481, 511, 541, 571, 601, 631, 661, 691];
+    trains.forEach((m, i) => mk("line", { id: "intro-tr" + i, x1: x(m), x2: x(m), y1: BOT - 22, y2: BOT + 22, stroke: "#16181d", "stroke-width": 5 }));
+    const parts = buses.map((m, i) => {
+      const miss = mk("path", { d: `M${x(m)},${TOP} C${x(m)},${TOP + 140} ${x(m + 4)},${BOT - 140} ${x(m + 4)},${BOT}`, fill: "none", stroke: "#d2452f", "stroke-width": 4, "stroke-dasharray": "8 8", opacity: 0 });
+      const caught = mk("path", { d: `M${x(m)},${TOP} C${x(m)},${TOP + 150} ${x(m + 34)},${BOT - 150} ${x(m + 34)},${BOT}`, fill: "none", stroke: "#d2452f", "stroke-width": 5, opacity: 0 });
+      const g = mk("g", { opacity: 0 });
+      const r = document.createElementNS(NS, "rect"); Object.entries({ x: x(m + 4) - 38, y: BOT - 84, width: 76, height: 44, rx: 8, fill: "#d2452f" }).forEach(([k, v]) => r.setAttribute(k, v)); g.appendChild(r);
+      const tt = document.createElementNS(NS, "text"); Object.entries({ x: x(m + 4), y: BOT - 52, "text-anchor": "middle", "font-family": "JetBrains Mono", "font-weight": 700, "font-size": 30, fill: "#fff" }).forEach(([k, v]) => tt.setAttribute(k, v)); tt.textContent = "-1"; g.appendChild(tt);
+      const dot = mk("circle", { cx: x(m), cy: TOP, r: 15, fill: "#2b59d6", stroke: "#f3efe6", "stroke-width": 4, opacity: 0 });
+      return { miss, caught, g, dot, len: caught.getTotalLength(), mlen: miss.getTotalLength() };
+    });
+    const play = mk("line", { x1: x(400), x2: x(400), y1: 340, y2: 810, stroke: "#f2b134", "stroke-width": 5 });
+
+    // camera starts tight on the first bus and train
+    tl.fromTo("#intro-cam", { scale: 1.75, x: 820, y: -40 }, { scale: 1.68, x: 790, y: -40, duration: S(1) - 0.2, ease: "sine.inOut" }, 0);
+    tl.fromTo("#intro-cap", { y: 0 }, { y: -6, duration: 3, ease: "sine.inOut" }, 0);
+    tl.to("#intro-cap", { opacity: 0, y: -20, duration: 0.5, ease: "power2.in" }, S(2) - 0.4);
+    // line 1: bus arrives at 6:57
+    const p0 = parts[0];
+    tl.fromTo(p0.dot, { opacity: 0, attr: { cx: x(395) } }, { opacity: 1, attr: { cx: x(417) }, duration: 1.4, ease: "power3.out" }, S(0) + 0.3);
+    tl.fromTo(play, { attr: { x1: x(400), x2: x(400) } }, { attr: { x1: x(417), x2: x(417) }, duration: 1.4, ease: "sine.inOut" }, S(0) + 0.3);
+    // line 2: train leaves at 7:01, you are ready at 7:02
+    tl.to(play, { attr: { x1: x(422), x2: x(422) }, duration: 1.2, ease: "sine.inOut" }, S(1));
+    tl.fromTo("#intro-tr1", { attr: { stroke: "#16181d" } }, { attr: { stroke: "#d2452f" }, duration: 0.4, ease: "power2.out" }, S(1) + 0.6);
+    tl.fromTo(p0.miss, { opacity: 0, strokeDashoffset: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, S(1) + 0.9);
+    tl.fromTo(p0.g, { opacity: 0, scale: 0.6, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(2)" }, S(1) + 1.3);
+    tl.fromTo(p0.caught, { opacity: 1, strokeDasharray: p0.len, strokeDashoffset: p0.len }, { strokeDashoffset: 0, duration: 1.6, ease: "none" }, S(1) + 2.0);
+    // line 3: pull out, every half hour
+    tl.to("#intro-cam", { scale: 1, x: 0, y: 40, duration: 2.0, ease: "power2.inOut" }, S(2) - 0.3);
+    tl.to(play, { attr: { x1: x(690), x2: x(690) }, duration: E(2) - S(2) + 1.2, ease: "sine.inOut" }, S(2) - 0.3);
+    parts.slice(1).forEach((p, i) => {
+      const at = S(2) + 0.2 + i * ((E(2) - S(2) + 0.6) / 9);
+      tl.fromTo(p.dot, { opacity: 0, scale: 0.4, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.5, ease: "power3.out" }, at);
+      tl.fromTo(p.miss, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, at + 0.15);
+      tl.fromTo(p.g, { opacity: 0, scale: 0.6, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(2)" }, at + 0.3);
+      tl.fromTo(p.caught, { opacity: 1, strokeDasharray: p.len, strokeDashoffset: p.len }, { strokeDashoffset: 0, duration: 0.9, ease: "none" }, at + 0.35);
+      tl.fromTo("#intro-tr" + (i + 2), { attr: { stroke: "#16181d" } }, { attr: { stroke: "#d2452f" }, duration: 0.4 }, at + 0.1);
+    });
+    // title
+    const tt0 = E(2) + 0.5;
+    tl.fromTo("#intro-veil", { opacity: 0 }, { opacity: 0.94, duration: 0.8, ease: "power2.inOut" }, tt0);
+    tl.fromTo("#intro-board", { opacity: 0, y: 40, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: "expo.out" }, tt0 + 0.3);
+    tl.fromTo("#intro-dot", { opacity: 1 }, { opacity: 0.3, duration: 0.6, ease: "sine.inOut", yoyo: true, repeat: 3 }, tt0 + 0.9);
+    tl.fromTo("#intro-sub", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, tt0 + 0.7);
+    tl.fromTo("#intro-title", { scale: 1 }, { scale: 1.03, duration: D - tt0, ease: "sine.inOut" }, tt0);
+
+    window.__timelines["intro"] = tl;
+  </script>
+</template>

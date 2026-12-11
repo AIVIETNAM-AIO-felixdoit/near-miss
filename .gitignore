@@ -1,0 +1,15 @@
+.cache/
+__pycache__/
+*.pyc
+node_modules/
+video/vo/
+video/build/
+video/out/
+*.mp4
+*.wav
+video/hf/.hyperframes/
+video/hf/renders/
+video/hf/assets/*.wav
+video/hf/assets/*.mp4
+video/hf/AGENTS.md
+video/hf/CLAUDE.md

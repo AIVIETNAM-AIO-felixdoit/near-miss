@@ -1,0 +1,60 @@
+<template>
+  <style>@font-face{font-family:'Archivo';src:url('assets/fonts/archivo.woff2') format('woff2');font-weight:400 900;font-stretch:62% 125%;}
+#root{position:absolute;inset:0;background:#f3efe6;color:#16181d;font-family:'Archivo',sans-serif;overflow:hidden}
+.mono{font-family:'JetBrains Mono',monospace}
+
+#numbers-wrap{position:absolute;inset:0}
+#nu-grid{position:absolute;left:110px;top:150px;width:1000px;height:780px}
+#nu-n{position:absolute;left:1190px;top:230px;font-weight:900;font-stretch:72%;font-size:210px;line-height:1;font-variant-numeric:tabular-nums}
+#nu-nl{position:absolute;left:1200px;top:450px;width:620px;font-size:34px;font-weight:600;line-height:1.25;color:#4a4d55}
+#nu-r{position:absolute;left:1190px;top:590px;font-weight:900;font-stretch:72%;font-size:210px;line-height:1;color:#d2452f;font-variant-numeric:tabular-nums}
+#nu-rl{position:absolute;left:1200px;top:810px;width:640px;font-size:34px;font-weight:600;line-height:1.25;color:#16181d}
+</style>
+  <div id="root" data-composition-id="numbers" data-width="1920" data-height="1080">
+
+    <div id="numbers-wrap">
+      <svg id="nu-grid" viewBox="0 0 1000 780"></svg>
+      <div id="nu-n">0</div>
+      <div id="nu-nl">SamTrans arrivals at 12 Caltrain stations on one weekday</div>
+      <div id="nu-r">0</div>
+      <div id="nu-rl">pull in up to 5 minutes after the train to SF has left</div>
+    </div>
+
+  </div>
+  <script>
+    const CUES = [[1.2, 7.32], [9.02, 7.71]];
+    const D = 17.73;
+    const tl = gsap.timeline({ paused: true });
+    const S = (i) => CUES[i][0];
+    const E = (i) => CUES[i][0] + CUES[i][1];
+    // the whole scene fades in over the previous one
+    if ("numbers" !== "intro") tl.fromTo("#numbers-wrap", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 0);
+
+    const NS = "http://www.w3.org/2000/svg";
+    const g = document.getElementById("nu-grid");
+    const COLS = 62, N = 2309, R = 524, step = 1000 / COLS;
+    // seeded shuffle so the red dots look scattered but render identically
+    let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const order = Array.from({ length: N }, (_, i) => i).sort(() => rnd() - 0.5);
+    const red = new Set(order.slice(0, R));
+    const dots = [], reds = [];
+    for (let i = 0; i < N; i++) {
+      const c = document.createElementNS(NS, "circle");
+      c.setAttribute("cx", (i % COLS) * step + step / 2); c.setAttribute("cy", Math.floor(i / COLS) * step + step / 2);
+      c.setAttribute("r", step * 0.34); c.setAttribute("fill", "#2b59d6"); c.setAttribute("opacity", 0);
+      g.appendChild(c); dots.push(c); if (red.has(i)) reds.push(c);
+    }
+    tl.fromTo(dots, { opacity: 0 }, { opacity: 0.85, duration: 0.5, ease: "power2.out", stagger: { each: (E(0) - S(0) - 1) / N } }, S(0));
+    const a = { v: 0 }, b = { v: 0 };
+    tl.fromTo("#nu-n", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, S(0));
+    tl.fromTo(a, { v: 0 }, { v: 2309, duration: E(0) - S(0) - 0.6, ease: "power2.out", onUpdate: () => (document.getElementById("nu-n").textContent = Math.round(a.v).toLocaleString("en-US")) }, S(0));
+    tl.fromTo("#nu-nl", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, S(0) + 0.6);
+    tl.to(reds, { attr: { fill: "#d2452f" }, opacity: 1, duration: 0.4, ease: "power2.out", stagger: { each: 2.2 / R } }, S(1) + 0.2);
+    tl.fromTo("#nu-r", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, S(1));
+    tl.fromTo(b, { v: 0 }, { v: 524, duration: 2.4, ease: "power2.out", onUpdate: () => (document.getElementById("nu-r").textContent = Math.round(b.v)) }, S(1) + 0.2);
+    tl.fromTo("#nu-rl", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, S(1) + 0.7);
+    tl.fromTo("#nu-grid", { scale: 1 }, { scale: 1.04, duration: D, ease: "sine.inOut" }, 0);
+
+    window.__timelines["numbers"] = tl;
+  </script>
+</template>

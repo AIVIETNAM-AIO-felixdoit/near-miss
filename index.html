@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Near Miss: every SamTrans to Caltrain transfer, minute by minute</title>
+  <meta name="description" content="See which SamTrans buses just miss their Caltrain, by how many minutes, and what a small schedule shift would fix. Built from the real weekday timetables.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2316181d'/><circle cx='11' cy='16' r='5' fill='%23f2b134'/><rect x='18' y='9' width='3' height='14' fill='%23e5533c'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="board"><span class="dot"></span>NEAR MISS</span>
+      <p class="tag">Every SamTrans to Caltrain transfer on the Peninsula, minute by minute.</p>
+    </div>
+    <p class="feed" id="feed">Loading timetables…</p>
+  </header>
+
+  <section class="hero" id="hero" aria-label="Peninsula totals"></section>
+
+  <main class="grid">
+    <aside class="map-card card" aria-label="Caltrain stations served by SamTrans">
+      <h2 class="label">Stations</h2>
+      <svg id="map" role="img" aria-label="Map of Caltrain stations"></svg>
+      <label class="mobile-only">Station
+        <select id="stationSelect"></select>
+      </label>
+      <p class="legend-note">Dot colour: share of connections with a wait of 10 minutes or less, for the mode and direction you picked.</p>
+    </aside>
+
+    <section class="station" aria-live="polite">
+      <div class="station-head">
+        <div>
+          <p class="label">Caltrain station</p>
+          <h1 id="stationName">…</h1>
+        </div>
+        <div class="controls">
+          <div class="seg" role="group" aria-label="Transfer direction" id="modeSeg">
+            <button data-v="bus-to-train" aria-pressed="true">Bus → Train</button>
+            <button data-v="train-to-bus" aria-pressed="false">Train → Bus</button>
+          </div>
+          <div class="seg" role="group" aria-label="Train direction" id="dirSeg">
+            <button data-v="nb" aria-pressed="true">Northbound <small>to SF</small></button>
+            <button data-v="sb" aria-pressed="false">Southbound <small>to San Jose</small></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="routes" id="routes" role="list" aria-label="SamTrans routes at this station"></div>
+
+      <article class="card timeline-card">
+        <div class="tl-head">
+          <div>
+            <h2 id="routeTitle">…</h2>
+            <p class="sub" id="routeSub"></p>
+          </div>
+          <div class="tl-tools">
+            <div class="seg small" role="group" aria-label="Time window" id="winSeg">
+              <button data-v="day" aria-pressed="true">All day</button>
+              <button data-v="am" aria-pressed="false">AM peak</button>
+              <button data-v="mid" aria-pressed="false">Midday</button>
+              <button data-v="pm" aria-pressed="false">PM peak</button>
+            </div>
+            <div class="walk" aria-label="Walking time">
+              <span>Walk</span>
+              <button id="walkMinus" aria-label="Less walking time">−</button>
+              <strong id="walkVal">3</strong><span>min</span>
+              <button id="walkPlus" aria-label="More walking time">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="tl-wrap">
+          <svg id="timeline" role="img" aria-label="Timeline of arrivals and connecting departures"></svg>
+          <div class="tip" id="tip" hidden></div>
+        </div>
+        <div class="key">
+          <span><i class="sw good"></i>caught, wait ≤ 10 min</span>
+          <span><i class="sw ok"></i>11 to 20 min</span>
+          <span><i class="sw bad"></i>over 20 min</span>
+          <span><i class="sw miss"></i>near miss (missed by ≤ 5 min)</span>
+          <span><i class="sw none"></i>nothing within 60 min</span>
+        </div>
+      </article>
+
+      <article class="card whatif">
+        <div class="wi-left">
+          <h2>What if this bus ran a few minutes earlier or later?</h2>
+          <p class="sub" id="shiftText">Drag to move every trip of this route at this stop.</p>
+          <div class="slider-row">
+            <span class="end">15 min earlier</span>
+            <input type="range" id="shift" min="-15" max="15" step="1" value="0" aria-label="Shift the bus schedule in minutes">
+            <span class="end">15 min later</span>
+          </div>
+          <div class="wi-buttons">
+            <button class="primary" id="bestBtn">Find the best shift</button>
+            <button id="resetBtn">Reset</button>
+            <button id="copyBtn">Copy summary</button>
+            <button id="linkBtn">Copy link</button>
+          </div>
+        </div>
+        <div class="wi-stats" id="stats"></div>
+      </article>
+
+      <article class="card trips">
+        <h2>Trip by trip</h2>
+        <div class="table-wrap"><table id="tripTable"></table></div>
+      </article>
+    </section>
+  </main>
+
+  <section class="board-section">
+    <div class="board-head">
+      <h2>Worst connections on the Peninsula</h2>
+      <p class="sub" id="boardSub"></p>
+    </div>
+    <div class="boards">
+      <article class="card"><h3>Most near misses</h3><ol id="boardMiss" class="board-list"></ol></article>
+      <article class="card"><h3>Longest average wait</h3><ol id="boardWait" class="board-list"></ol></article>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div>
+      <h3>How it works</h3>
+      <p>Near Miss reads the published SamTrans and Caltrain GTFS timetables for a regular weekday. A SamTrans stop counts as part of a station if it is within <span id="nearM">320</span> m of it. For every bus arrival it finds the first train you can still reach after walking, and the train that left just before you got there. Walking time starts at 2 minutes plus the distance at a slow walking pace, and you can change it.</p>
+    </div>
+    <div>
+      <h3>What it is not</h3>
+      <p>These are scheduled times, not live arrivals, so real delays make things worse than shown. A shift is a what-if for one stop: moving a route also moves it at every other stop, so check the other stations before asking for a change.</p>
+    </div>
+    <div>
+      <h3>Data</h3>
+      <p>SamTrans schedule via 511 SF Bay open data (mirror on the Mobility Database). Caltrain schedule via Trillium Transit. Built for the Peninsula Innovation Hackathon, 2026. <a href="https://github.com/AIVIETNAM-AIO-felixdoit/near-miss">Source on GitHub</a>.</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script src="data/transfers.js"></script>
+  <script src="src/core.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>

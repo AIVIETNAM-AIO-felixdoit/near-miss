@@ -1,0 +1,23 @@
+Every weekday, the two-sixty bus pulls into Belmont.
+And the train to San Jose has just left. One minute ago.
+It happens every half hour. All day.
+On the Peninsula, SamTrans buses and Caltrain trains run on separate schedules.
+In 2019, a county grand jury found that only thirty-five percent of Caltrain Connection buses arrived five to fifteen minutes before a train.
+But riders still can't see where the gaps are. So I built Near Miss.
+It reads the real weekday timetables. More than two thousand three hundred bus arrivals, at twelve Caltrain stations.
+Five hundred twenty-four of them pull in up to five minutes after the train to San Francisco has left.
+Pick a station, and a bus route.
+Each blue dot is a bus. Each line is the train you actually catch. The red dashes are the trains you just missed.
+At Belmont, all twenty trips of route two-sixty miss the southbound train by one minute. Then riders wait twenty-nine minutes.
+Hover any trip to see exactly what happens.
+Now the what-if. Drag the schedule, or let Near Miss find the best shift.
+Three minutes earlier, and all twenty trips connect. The average wait drops from twenty-nine minutes to two.
+It won't suggest a zero-minute sprint. It keeps at least two minutes to spare.
+Flip to train to bus for the ride home, and set your own walking time.
+The leaderboard ranks the worst connections on the whole Peninsula.
+And one click copies a plain summary you can send to SamTrans, or to your city council.
+Under the hood, a Python script reads the public GTFS feeds from SamTrans and Caltrain, and matches every bus stop within three hundred twenty meters of a station.
+In the browser, a small engine finds the train you catch, and the one you miss, for every trip.
+My first version said one bus route waited twelve hours. Night buses were matched to morning trains. Now, waits over an hour count as no connection.
+Twenty-one tests cover the math and the data build. And the whole site is static, so it even works offline.
+Near Miss. A few minutes can save half an hour.
