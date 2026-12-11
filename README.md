@@ -12,24 +12,18 @@
 
 - **[Live demo](https://aivietnam-aio-felixdoit.github.io/near-miss/)**: runs in the browser, no install, no sign-in
 - **[Demo video](https://youtu.be/VLvakhzlWkw)**: about 3 minutes
-- Built during the **Peninsula Innovation Hackathon** (Devpost, December 2026). Everything in this repo was written during the event.
+- **[Devpost submission](https://devpost.com/software/h-lwv5y7)**: write-up, gallery and team notes
+- Built during the **Peninsula Innovation Hackathon** (Devpost, December 2026); all code here was written during the event
 
 ## The problem
 
 On the Peninsula, SamTrans buses and Caltrain trains run on separate timetables. If your bus pulls in two minutes after the train left, the timetable says you "connected", but you stand on the platform for half an hour.
 
-This is not new. In 2019 the San Mateo County Civil Grand Jury looked at the buses SamTrans labels "Caltrain Connection" and found that only 35 percent of them arrived 5 to 15 minutes before a train ([report: "Just Missed It!"](https://sanmateo.courts.ca.gov/system/files/samtrans_caltrain.pdf)). What riders and advocates still don't have is a way to see, for their own stop, which trips miss and by how much.
+The San Mateo County Civil Grand Jury looked into this in 2019. Of the buses SamTrans labels "Caltrain Connection", only 35 percent arrived 5 to 15 minutes before a train ([report: "Just Missed It!"](https://sanmateo.courts.ca.gov/system/files/samtrans_caltrain.pdf)). That is one number for the whole county. It doesn't tell a rider which trips at their own stop miss, or by how much.
 
 Near Miss shows that for every SamTrans route at every Caltrain station, using the published weekday timetables.
 
-What it found on a regular weekday (Wednesday, 9 December 2026 schedules):
-
-| | |
-|---|---|
-| SamTrans arrivals at Caltrain stations | 2,309 at 12 stations |
-| Arrivals that pull in up to 5 minutes after a train to SF has left | 524 |
-| The same for trains to San Jose | 449 |
-| Median wait for the next train to SF | 12 min |
+On a regular weekday (Wednesday, 9 December 2026 schedules), SamTrans buses arrive at 12 Caltrain stations 2,309 times. 524 of those arrivals pull in up to 5 minutes after a train to SF has left, and 449 just miss a train to San Jose. The median wait for the next train to SF is 12 minutes.
 
 The clearest case is route 260 at Belmont. It reaches Ralston Ave & Old County Rd, 136 m from the platform, at :57 and :27. The southbound train leaves at :01 and :31. With a 5 minute walk, all 20 weekday trips miss it by one minute and wait 29 minutes for the next one. Run the bus 3 minutes earlier and all 20 connect, with 2 minutes to spare.
 
@@ -37,16 +31,18 @@ The clearest case is route 260 at Belmont. It reaches Ralston Ave & Old County R
 
 ## Features
 
-- **Station map.** Every Caltrain station SamTrans serves, coloured by the share of connections with a wait of 10 minutes or less.
-- **Transfer timeline.** One route at one station, all day or one peak. Blue dots are buses, ticks are trains, a line goes to the train you actually catch, and a dashed red line goes to the train you just missed, tagged with how many minutes you missed it by.
-- **Both directions.** Bus to train for the morning, train to bus for the ride home, northbound or southbound.
-- **Your walking time.** It starts at 2 minutes plus the walk from the stop to the station; change it with the + and − buttons.
-- **What-if slider.** Move the route up to 15 minutes earlier or later at that stop and watch the waits and near misses change.
-- **Find the best shift.** Tries every offset and picks the lowest average wait. It does not accept connections with less than 2 minutes to spare, so it never "fixes" a schedule by making every transfer a sprint.
-- **Trip by trip table.** Each trip with the train it catches, the wait, and the train it missed.
-- **Peninsula leaderboard.** The route, station and direction combinations with the most near misses and the longest waits.
-- **Share.** "Copy link" saves the exact view in the URL. "Copy summary" writes a plain paragraph with the numbers, for an email to SamTrans or a city council member.
-- Works on a phone, and also when `index.html` is opened straight from disk.
+Start on the station map. Each Caltrain station that SamTrans serves is coloured by the share of connections with a wait of 10 minutes or less. Pick a station and a route and you get a timeline of the whole day, or of one peak: blue dots are buses, ticks are trains, a line goes to the train you actually catch, and a dashed red line goes to the one you just missed, with how many minutes you missed it by.
+
+From there you can:
+
+- switch between bus to train (morning) and train to bus (the ride home), northbound or southbound
+- change your walking time with + and −; it starts at 2 minutes plus the walk from the stop
+- slide the route up to 15 minutes earlier or later at that stop and watch the waits change
+- press "Find the best shift" to get the offset with the lowest average wait, leaving out connections with less than 2 minutes to spare
+- check every trip in a table: the train it catches, the wait, and the train it missed
+- copy a link to the exact view, or a plain summary with the numbers to send to SamTrans or a city council member
+
+The leaderboard lists the route, station and direction combinations with the most near misses and the longest waits on the Peninsula. It all works on a phone, and also when `index.html` is opened straight from disk.
 
 | Best shift for route 260 | Train to bus at San Carlos |
 |---|---|
@@ -130,14 +126,15 @@ Why the 2 minute buffer matters, on route 260 at Belmont:
 | 1 min earlier (lowest raw wait) | 20 of 20 | 0 min | 0, a sprint |
 | 3 min earlier (what Near Miss picks) | 20 of 20 | 2 min | 2 |
 
-## Problems I hit and how I fixed them
+## Problems I hit
 
-| Problem | Cause | Fix | Test |
-|---|---|---|---|
-| A night bus route showed a 12 hour average wait | Morning trains were matched to the owl bus that runs after midnight | Waits over 60 min count as no connection, and train to bus only counts trains that arrive while the route is running | `run: train-to-bus ignores trains before the bus route starts`, `waits over 60 minutes count as no connection` |
-| The optimiser suggested 0 minute connections | It minimised the average wait only | Connections with under 2 min to spare get a penalty | `bestShift avoids sprint connections` |
-| Broadway showed buses with no trains | Broadway only has weekend service | Stations without weekday trains are dropped | `every station in the data has weekday trains` |
-| The page was blank when opened from disk | Browsers block `fetch` on `file://` | The build also writes the data as a script tag | `test_end_to_end` checks the `.js` file |
+The first version said one night route had an average wait of 12 hours. Morning trains were being matched to the owl bus that runs after midnight. Now a wait over 60 minutes counts as no connection, and train to bus mode only counts trains that arrive while the route is running.
+
+The optimiser had the opposite problem. It only looked at the average wait, so it suggested connections with 0 minutes to spare. Connections with under 2 minutes now get a penalty, which is why it picks 3 minutes earlier for route 260 and not 1 (see the table above).
+
+Two smaller ones: Broadway showed buses but no trains, because it only has weekend service, so stations without weekday trains are now dropped. And the page was blank when opened from disk, because browsers block `fetch` on `file://`, so the build also writes the data as a script file.
+
+Each of these has a test in [`tests/`](tests/).
 
 ## Limits
 
@@ -153,5 +150,6 @@ Why the 2 minute buffer matters, on route 260 at Belmont:
 - Fonts: Archivo and JetBrains Mono from Google Fonts (SIL Open Font License).
 - Background research: San Mateo County Civil Grand Jury, 2018-2019, ["Just Missed It!"](https://sanmateo.courts.ca.gov/system/files/samtrans_caltrain.pdf).
 - No third-party JavaScript libraries.
+- AI tools: the code was written with help from Claude Code (Anthropic). The video voiceover is my own voice, cloned with Chatterbox (Resemble AI). The banner and thumbnail art were generated with ChatGPT image generation (OpenAI).
 
 Code is under the [MIT license](LICENSE).
