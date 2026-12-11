@@ -44,7 +44,7 @@ SCENES = [  # id, line numbers (1-based), lead-in, tail
     ("numbers", [7, 8], 0.6, 1.0),
     ("demo", list(range(9, 19)), 0.6, 0.8),
     ("how", [19, 20, 21, 22], 0.7, 1.8),
-    ("outro", [23], 0.6, 3.4),
+    ("outro", [23], 0.6, 4.2),
 ]
 GAP = 0.5
 OVERLAP = 0.6
@@ -157,7 +157,7 @@ scene("intro", """
     }
     mk("line", { x1: X0 - 20, x2: X1 + 40, y1: TOP, y2: TOP, stroke: "#16181d", "stroke-width": 2 });
     mk("line", { x1: X0 - 20, x2: X1 + 40, y1: BOT, y2: BOT, stroke: "#16181d", "stroke-width": 2 });
-    const lab = (y, s) => { const e = mk("text", { x: 120, y: y + 8, "font-family": "JetBrains Mono", "font-size": 28, "letter-spacing": 3, fill: "#5e6066" }); e.textContent = s; };
+    const lab = (y, s) => { const e = mk("text", { x: X0 - 44, y: y + 8, "text-anchor": "end", "font-family": "JetBrains Mono", "font-size": 28, "letter-spacing": 3, fill: "#5e6066" }); e.textContent = s; };
     lab(TOP, "BUS ARRIVES"); lab(BOT, "TRAIN LEAVES");
     const buses = [417, 447, 477, 507, 537, 567, 597, 627, 657, 687];
     const trains = [421, 451, 481, 511, 541, 571, 601, 631, 661, 691];
@@ -235,7 +235,7 @@ scene("problem", """
       <div id="pr-big">0%</div>
       <div id="pr-bigl">of "Caltrain Connection" buses arrived 5 to 15 minutes before a train</div>
       <div id="pr-bar"><div id="pr-fill"></div></div>
-      <div id="pr-end" data-layout-allow-occlusion><div id="pr-q">Where are the gaps today?</div><div id="pr-board"><span id="pr-dot"></span>NEAR MISS</div></div>
+      <div id="pr-end" data-layout-allow-occlusion data-layout-allow-overlap><div id="pr-q">Where are the gaps today?</div><div id="pr-board"><span id="pr-dot"></span>NEAR MISS</div></div>
     </div>
 """, """
     const NS = "http://www.w3.org/2000/svg";
@@ -258,8 +258,8 @@ scene("problem", """
     // line 6: question, then the name
     tl.fromTo("#pr-end", { opacity: 0 }, { opacity: 1, duration: 0.7, ease: "power2.inOut" }, S(2) - 0.2);
     tl.fromTo("#pr-q", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, S(2) + 0.2);
-    tl.fromTo("#pr-board", { opacity: 0, scale: 0.9, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: 0.8, ease: "expo.out" }, E(2) - 1.4);
-    tl.fromTo("#pr-dot", { opacity: 1 }, { opacity: 0.3, duration: 0.5, ease: "sine.inOut", yoyo: true, repeat: 3 }, E(2) - 0.6);
+    tl.fromTo("#pr-board", { opacity: 0, scale: 0.9, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: 0.8, ease: "expo.out" }, E(2) - 2.4);
+    tl.fromTo("#pr-dot", { opacity: 1 }, { opacity: 0.3, duration: 0.5, ease: "sine.inOut", yoyo: true, repeat: 5 }, E(2) - 1.6);
 """)
 
 # ---------------------------------------------------------------- numbers
@@ -293,16 +293,17 @@ scene("numbers", """
       c.setAttribute("r", step * 0.34); c.setAttribute("fill", "#2b59d6"); c.setAttribute("opacity", 0);
       g.appendChild(c); dots.push(c); if (red.has(i)) reds.push(c);
     }
-    tl.fromTo(dots, { opacity: 0 }, { opacity: 0.85, duration: 0.5, ease: "power2.out", stagger: { each: (E(0) - S(0) - 1) / N } }, S(0));
+    tl.fromTo(dots, { opacity: 0 }, { opacity: 0.85, duration: 0.5, ease: "power2.out", stagger: { each: (E(0) - 1.4) / N } }, 0.35);
     const a = { v: 0 }, b = { v: 0 };
-    tl.fromTo("#nu-n", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, S(0));
+    tl.fromTo("#nu-n", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.35);
     tl.fromTo(a, { v: 0 }, { v: 2309, duration: E(0) - S(0) - 0.6, ease: "power2.out", onUpdate: () => (document.getElementById("nu-n").textContent = Math.round(a.v).toLocaleString("en-US")) }, S(0));
     tl.fromTo("#nu-nl", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, S(0) + 0.6);
     tl.to(reds, { attr: { fill: "#d2452f" }, opacity: 1, duration: 0.4, ease: "power2.out", stagger: { each: 2.2 / R } }, S(1) + 0.2);
     tl.fromTo("#nu-r", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, S(1));
     tl.fromTo(b, { v: 0 }, { v: 524, duration: 2.4, ease: "power2.out", onUpdate: () => (document.getElementById("nu-r").textContent = Math.round(b.v)) }, S(1) + 0.2);
     tl.fromTo("#nu-rl", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, S(1) + 0.7);
-    tl.fromTo("#nu-grid", { scale: 1 }, { scale: 1.04, duration: D, ease: "sine.inOut" }, 0);
+    tl.fromTo("#nu-grid", { scale: 1 }, { scale: 1.07, duration: D, ease: "sine.inOut" }, 0);
+    { const t0 = S(1) + 2.8, span = Math.max(1.5, D - t0 - 1.2); tl.to(reds, { opacity: 0.35, duration: 0.45, ease: "sine.inOut", yoyo: true, repeat: 1, immediateRender: false, stagger: { each: span / R } }, t0); }
 """)
 
 # ---------------------------------------------------------------- demo
@@ -325,7 +326,7 @@ for i, ((a, b), cue) in enumerate(zip([(s[0], s[1]) for s in SEG], cues)):
     cam_js.append(f'    tl.fromTo("#dm-c{i} span", {{ opacity: 0, y: 24 }}, {{ opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }}, {st + 0.3:.3f});')
     cam_js.append(f'    tl.to("#dm-c{i} span", {{ opacity: 0, y: -10, duration: 0.45, ease: "power2.in" }}, {st + max(1.0, slot - 0.5) - 0.2:.3f});')
     # slow drift while holding
-    cam_js.append(f'    tl.to("#dm-drift", {{ scale: {1.02 + 0.01 * (i % 2):.3f}, duration: {max(0.5, slot - 1.8):.3f}, ease: "sine.inOut" }}, {st + 1.8:.3f});')
+    cam_js.append(f'    tl.to("#dm-drift", {{ scale: {1.035 if i % 2 == 0 else 1.0:.3f}, xPercent: {0.8 if i % 2 == 0 else -0.8:.2f}, duration: {max(0.5, slot - 1.0):.3f}, ease: "sine.inOut" }}, {st + 1.0:.3f});')
 
 scene("demo", """
 #demo-wrap{position:absolute;inset:0;background:#ebe5d8}
@@ -369,7 +370,7 @@ scene("how", """
 #hw-chip{display:inline-block;margin-top:22px;padding:10px 18px;border-radius:999px;background:#16181d;color:#f2b134;font:700 28px 'JetBrains Mono'}
 """, """
     <div id="how-wrap">
-      <svg id="hw-svg" viewBox="0 0 1920 1080"><path id="hw-l1" d="M510,215 C590,215 590,330 660,330" fill="none" stroke="#16181d" stroke-width="4"/><path id="hw-l2" d="M510,465 C590,465 590,360 660,360" fill="none" stroke="#16181d" stroke-width="4"/><path id="hw-l3" d="M1100,320 C1170,320 1170,215 1250,215" fill="none" stroke="#16181d" stroke-width="4"/><path id="hw-l4" d="M1400,290 L1400,400" fill="none" stroke="#16181d" stroke-width="4"/></svg>
+      <svg id="hw-svg" viewBox="0 0 1920 1080"><path id="hw-l1" d="M510,215 C590,215 590,330 660,330" fill="none" stroke="#16181d" stroke-width="4"/><path id="hw-l2" d="M510,465 C590,465 590,360 660,360" fill="none" stroke="#16181d" stroke-width="4"/><path id="hw-l3" d="M1100,320 C1170,320 1170,215 1250,215" fill="none" stroke="#16181d" stroke-width="4"/><path id="hw-l4" d="M1400,290 L1400,400" fill="none" stroke="#16181d" stroke-width="4"/><path id="hw-f1" d="M510,215 C590,215 590,330 660,330" fill="none" stroke="#f2b134" stroke-width="6" stroke-linecap="round" stroke-dasharray="4 26" opacity="0"/><path id="hw-f2" d="M510,465 C590,465 590,360 660,360" fill="none" stroke="#f2b134" stroke-width="6" stroke-linecap="round" stroke-dasharray="4 26" opacity="0"/><path id="hw-f3" d="M1100,320 C1170,320 1170,215 1250,215" fill="none" stroke="#f2b134" stroke-width="6" stroke-linecap="round" stroke-dasharray="4 26" opacity="0"/><path id="hw-f4" d="M1400,290 L1400,400" fill="none" stroke="#f2b134" stroke-width="6" stroke-linecap="round" stroke-dasharray="4 26" opacity="0"/></svg>
       <div class="box" id="hw-a"><div class="k">SAMTRANS GTFS · 511</div><h4>321,197 stop times</h4></div>
       <div class="box" id="hw-b"><div class="k">CALTRAIN GTFS</div><h4>258 trains, 1 weekday</h4></div>
       <div class="box" id="hw-c"><div class="k">scripts/build_data.py</div><h4>Bus stops within 320 m of a station</h4><p>88 route + station pairs</p></div>
@@ -395,6 +396,9 @@ scene("how", """
     const n = { v: 0 };
     tl.fromTo(n, { v: 0 }, { v: 21, duration: 1.6, ease: "power2.out", onUpdate: () => (document.getElementById("hw-tn").textContent = Math.round(n.v)) }, S(3) + 0.1);
     tl.fromTo("#hw-chip", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(2)" }, S(3) + 2.6);
+    const flow = (id, at) => { tl.fromTo("#" + id, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, at); tl.fromTo("#" + id, { strokeDashoffset: 0 }, { strokeDashoffset: -(D - at) * 70, duration: D - at, ease: "none", immediateRender: false }, at); };
+    flow("hw-f1", S(0) + 2.4); flow("hw-f2", S(0) + 2.6); flow("hw-f3", S(1) + 0.6); flow("hw-f4", S(1) + 1.6);
+    tl.fromTo("#hw-c", { boxShadow: "0 0 0 0 rgba(242,177,52,0)" }, { boxShadow: "0 0 0 10px rgba(242,177,52,0.35)", duration: 1.2, ease: "sine.inOut", yoyo: true, repeat: Math.max(1, Math.floor((D - S(0) - 3) / 1.2) - 1) }, S(0) + 3.0);
     tl.fromTo("#how-wrap", { scale: 1 }, { scale: 1.025, duration: D, ease: "sine.inOut" }, 0);
 """)
 

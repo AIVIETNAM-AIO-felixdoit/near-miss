@@ -5,13 +5,13 @@
 **See which SamTrans buses just miss their Caltrain on the Peninsula, by how many minutes, and what a small schedule shift would fix.**
 
 [![Live demo](https://img.shields.io/badge/live_demo-open-16181d?style=flat-square)](https://aivietnam-aio-felixdoit.github.io/near-miss/)
-[![Video](https://img.shields.io/badge/video-YouTube-d2452f?style=flat-square)](VIDEO_URL)
+[![Video](https://img.shields.io/badge/video-YouTube-d2452f?style=flat-square)](https://youtu.be/VLvakhzlWkw)
 [![Data](https://img.shields.io/badge/data-GTFS_(SamTrans_%2B_Caltrain)-2b59d6?style=flat-square)](#data-and-credits)
 [![Tests](https://img.shields.io/badge/tests-21_passing-1f8a5b?style=flat-square)](#tests-and-results)
 [![License](https://img.shields.io/badge/license-MIT-f2b134?style=flat-square)](LICENSE)
 
 - **[Live demo](https://aivietnam-aio-felixdoit.github.io/near-miss/)**: runs in the browser, no install, no sign-in
-- **[Demo video](VIDEO_URL)**: about 3 minutes
+- **[Demo video](https://youtu.be/VLvakhzlWkw)**: about 3 minutes
 - Built during the **Peninsula Innovation Hackathon** (Devpost, December 2026). Everything in this repo was written during the event.
 
 ## The problem

@@ -54,10 +54,10 @@
     }
     mk("line", { x1: X0 - 20, x2: X1 + 40, y1: TOP, y2: TOP, stroke: "#16181d", "stroke-width": 2 });
     mk("line", { x1: X0 - 20, x2: X1 + 40, y1: BOT, y2: BOT, stroke: "#16181d", "stroke-width": 2 });
-    const lab = (y, s) => { const e = mk("text", { x: 120, y: y + 8, "font-family": "JetBrains Mono", "font-size": 28, "letter-spacing": 3, fill: "#5e6066" }); e.textContent = s; };
+    const lab = (y, s) => { const e = mk("text", { x: X0 - 44, y: y + 8, "text-anchor": "end", "font-family": "JetBrains Mono", "font-size": 28, "letter-spacing": 3, fill: "#5e6066" }); e.textContent = s; };
     lab(TOP, "BUS ARRIVES"); lab(BOT, "TRAIN LEAVES");
     const buses = [417, 447, 477, 507, 537, 567, 597, 627, 657, 687];
-    const trains = [391, 421, 451, 481, 511, 541, 571, 601, 631, 661, 691];
+    const trains = [421, 451, 481, 511, 541, 571, 601, 631, 661, 691];
     trains.forEach((m, i) => mk("line", { id: "intro-tr" + i, x1: x(m), x2: x(m), y1: BOT - 22, y2: BOT + 22, stroke: "#16181d", "stroke-width": 5 }));
     const parts = buses.map((m, i) => {
       const miss = mk("path", { d: `M${x(m)},${TOP} C${x(m)},${TOP + 140} ${x(m + 4)},${BOT - 140} ${x(m + 4)},${BOT}`, fill: "none", stroke: "#d2452f", "stroke-width": 4, "stroke-dasharray": "8 8", opacity: 0 });
@@ -80,7 +80,7 @@
     tl.fromTo(play, { attr: { x1: x(400), x2: x(400) } }, { attr: { x1: x(417), x2: x(417) }, duration: 1.4, ease: "sine.inOut" }, S(0) + 0.3);
     // line 2: train leaves at 7:01, you are ready at 7:02
     tl.to(play, { attr: { x1: x(422), x2: x(422) }, duration: 1.2, ease: "sine.inOut" }, S(1));
-    tl.fromTo("#intro-tr1", { attr: { stroke: "#16181d" } }, { attr: { stroke: "#d2452f" }, duration: 0.4, ease: "power2.out" }, S(1) + 0.6);
+    tl.fromTo("#intro-tr0", { attr: { stroke: "#16181d" } }, { attr: { stroke: "#d2452f" }, duration: 0.4, ease: "power2.out" }, S(1) + 0.6);
     tl.fromTo(p0.miss, { opacity: 0, strokeDashoffset: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, S(1) + 0.9);
     tl.fromTo(p0.g, { opacity: 0, scale: 0.6, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(2)" }, S(1) + 1.3);
     tl.fromTo(p0.caught, { opacity: 1, strokeDasharray: p0.len, strokeDashoffset: p0.len }, { strokeDashoffset: 0, duration: 1.6, ease: "none" }, S(1) + 2.0);
@@ -93,7 +93,7 @@
       tl.fromTo(p.miss, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, at + 0.15);
       tl.fromTo(p.g, { opacity: 0, scale: 0.6, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(2)" }, at + 0.3);
       tl.fromTo(p.caught, { opacity: 1, strokeDasharray: p.len, strokeDashoffset: p.len }, { strokeDashoffset: 0, duration: 0.9, ease: "none" }, at + 0.35);
-      tl.fromTo("#intro-tr" + (i + 2), { attr: { stroke: "#16181d" } }, { attr: { stroke: "#d2452f" }, duration: 0.4 }, at + 0.1);
+      tl.fromTo("#intro-tr" + (i + 1), { attr: { stroke: "#16181d" } }, { attr: { stroke: "#d2452f" }, duration: 0.4 }, at + 0.1);
     });
     // title
     const tt0 = E(2) + 0.5;

@@ -22,8 +22,8 @@
 
   </div>
   <script>
-    const CUES = [[1.2, 7.32], [9.02, 7.71]];
-    const D = 17.73;
+    const CUES = [[1.2, 7.52], [9.22, 5.4]];
+    const D = 15.62;
     const tl = gsap.timeline({ paused: true });
     const S = (i) => CUES[i][0];
     const E = (i) => CUES[i][0] + CUES[i][1];
@@ -44,16 +44,17 @@
       c.setAttribute("r", step * 0.34); c.setAttribute("fill", "#2b59d6"); c.setAttribute("opacity", 0);
       g.appendChild(c); dots.push(c); if (red.has(i)) reds.push(c);
     }
-    tl.fromTo(dots, { opacity: 0 }, { opacity: 0.85, duration: 0.5, ease: "power2.out", stagger: { each: (E(0) - S(0) - 1) / N } }, S(0));
+    tl.fromTo(dots, { opacity: 0 }, { opacity: 0.85, duration: 0.5, ease: "power2.out", stagger: { each: (E(0) - 1.4) / N } }, 0.35);
     const a = { v: 0 }, b = { v: 0 };
-    tl.fromTo("#nu-n", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, S(0));
+    tl.fromTo("#nu-n", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.35);
     tl.fromTo(a, { v: 0 }, { v: 2309, duration: E(0) - S(0) - 0.6, ease: "power2.out", onUpdate: () => (document.getElementById("nu-n").textContent = Math.round(a.v).toLocaleString("en-US")) }, S(0));
     tl.fromTo("#nu-nl", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, S(0) + 0.6);
     tl.to(reds, { attr: { fill: "#d2452f" }, opacity: 1, duration: 0.4, ease: "power2.out", stagger: { each: 2.2 / R } }, S(1) + 0.2);
     tl.fromTo("#nu-r", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, S(1));
     tl.fromTo(b, { v: 0 }, { v: 524, duration: 2.4, ease: "power2.out", onUpdate: () => (document.getElementById("nu-r").textContent = Math.round(b.v)) }, S(1) + 0.2);
     tl.fromTo("#nu-rl", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, S(1) + 0.7);
-    tl.fromTo("#nu-grid", { scale: 1 }, { scale: 1.04, duration: D, ease: "sine.inOut" }, 0);
+    tl.fromTo("#nu-grid", { scale: 1 }, { scale: 1.07, duration: D, ease: "sine.inOut" }, 0);
+    { const t0 = S(1) + 2.8, span = Math.max(1.5, D - t0 - 1.2); tl.to(reds, { opacity: 0.35, duration: 0.45, ease: "sine.inOut", yoyo: true, repeat: 1, immediateRender: false, stagger: { each: span / R } }, t0); }
 
     window.__timelines["numbers"] = tl;
   </script>

@@ -31,7 +31,7 @@
       <div id="pr-big">0%</div>
       <div id="pr-bigl">of "Caltrain Connection" buses arrived 5 to 15 minutes before a train</div>
       <div id="pr-bar"><div id="pr-fill"></div></div>
-      <div id="pr-end" data-layout-allow-occlusion><div id="pr-q">Where are the gaps today?</div><div id="pr-board"><span id="pr-dot"></span>NEAR MISS</div></div>
+      <div id="pr-end" data-layout-allow-occlusion data-layout-allow-overlap><div id="pr-q">Where are the gaps today?</div><div id="pr-board"><span id="pr-dot"></span>NEAR MISS</div></div>
     </div>
 
   </div>
@@ -64,8 +64,8 @@
     // line 6: question, then the name
     tl.fromTo("#pr-end", { opacity: 0 }, { opacity: 1, duration: 0.7, ease: "power2.inOut" }, S(2) - 0.2);
     tl.fromTo("#pr-q", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, S(2) + 0.2);
-    tl.fromTo("#pr-board", { opacity: 0, scale: 0.9, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: 0.8, ease: "expo.out" }, E(2) - 1.4);
-    tl.fromTo("#pr-dot", { opacity: 1 }, { opacity: 0.3, duration: 0.5, ease: "sine.inOut", yoyo: true, repeat: 3 }, E(2) - 0.6);
+    tl.fromTo("#pr-board", { opacity: 0, scale: 0.9, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: 0.8, ease: "expo.out" }, E(2) - 2.4);
+    tl.fromTo("#pr-dot", { opacity: 1 }, { opacity: 0.3, duration: 0.5, ease: "sine.inOut", yoyo: true, repeat: 5 }, E(2) - 1.6);
 
     window.__timelines["problem"] = tl;
   </script>

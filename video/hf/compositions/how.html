@@ -25,7 +25,7 @@
   <div id="root" data-composition-id="how" data-width="1920" data-height="1080">
 
     <div id="how-wrap">
-      <svg id="hw-svg" viewBox="0 0 1920 1080"><path id="hw-l1" d="M510,215 C590,215 590,330 660,330" fill="none" stroke="#16181d" stroke-width="4"/><path id="hw-l2" d="M510,465 C590,465 590,360 660,360" fill="none" stroke="#16181d" stroke-width="4"/><path id="hw-l3" d="M1100,320 C1170,320 1170,215 1250,215" fill="none" stroke="#16181d" stroke-width="4"/><path id="hw-l4" d="M1400,290 L1400,400" fill="none" stroke="#16181d" stroke-width="4"/></svg>
+      <svg id="hw-svg" viewBox="0 0 1920 1080"><path id="hw-l1" d="M510,215 C590,215 590,330 660,330" fill="none" stroke="#16181d" stroke-width="4"/><path id="hw-l2" d="M510,465 C590,465 590,360 660,360" fill="none" stroke="#16181d" stroke-width="4"/><path id="hw-l3" d="M1100,320 C1170,320 1170,215 1250,215" fill="none" stroke="#16181d" stroke-width="4"/><path id="hw-l4" d="M1400,290 L1400,400" fill="none" stroke="#16181d" stroke-width="4"/><path id="hw-f1" d="M510,215 C590,215 590,330 660,330" fill="none" stroke="#f2b134" stroke-width="6" stroke-linecap="round" stroke-dasharray="4 26" opacity="0"/><path id="hw-f2" d="M510,465 C590,465 590,360 660,360" fill="none" stroke="#f2b134" stroke-width="6" stroke-linecap="round" stroke-dasharray="4 26" opacity="0"/><path id="hw-f3" d="M1100,320 C1170,320 1170,215 1250,215" fill="none" stroke="#f2b134" stroke-width="6" stroke-linecap="round" stroke-dasharray="4 26" opacity="0"/><path id="hw-f4" d="M1400,290 L1400,400" fill="none" stroke="#f2b134" stroke-width="6" stroke-linecap="round" stroke-dasharray="4 26" opacity="0"/></svg>
       <div class="box" id="hw-a"><div class="k">SAMTRANS GTFS · 511</div><h4>321,197 stop times</h4></div>
       <div class="box" id="hw-b"><div class="k">CALTRAIN GTFS</div><h4>258 trains, 1 weekday</h4></div>
       <div class="box" id="hw-c"><div class="k">scripts/build_data.py</div><h4>Bus stops within 320 m of a station</h4><p>88 route + station pairs</p></div>
@@ -40,8 +40,8 @@
 
   </div>
   <script>
-    const CUES = [[1.3, 11.17], [12.97, 7.71], [21.18, 10.4], [32.08, 8.09]];
-    const D = 41.97;
+    const CUES = [[1.3, 11.16], [12.96, 6.36], [19.82, 9.64], [29.96, 6.24]];
+    const D = 38.0;
     const tl = gsap.timeline({ paused: true });
     const S = (i) => CUES[i][0];
     const E = (i) => CUES[i][0] + CUES[i][1];
@@ -61,6 +61,9 @@
     const n = { v: 0 };
     tl.fromTo(n, { v: 0 }, { v: 21, duration: 1.6, ease: "power2.out", onUpdate: () => (document.getElementById("hw-tn").textContent = Math.round(n.v)) }, S(3) + 0.1);
     tl.fromTo("#hw-chip", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(2)" }, S(3) + 2.6);
+    const flow = (id, at) => { tl.fromTo("#" + id, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, at); tl.fromTo("#" + id, { strokeDashoffset: 0 }, { strokeDashoffset: -(D - at) * 70, duration: D - at, ease: "none", immediateRender: false }, at); };
+    flow("hw-f1", S(0) + 2.4); flow("hw-f2", S(0) + 2.6); flow("hw-f3", S(1) + 0.6); flow("hw-f4", S(1) + 1.6);
+    tl.fromTo("#hw-c", { boxShadow: "0 0 0 0 rgba(242,177,52,0)" }, { boxShadow: "0 0 0 10px rgba(242,177,52,0.35)", duration: 1.2, ease: "sine.inOut", yoyo: true, repeat: Math.max(1, Math.floor((D - S(0) - 3) / 1.2) - 1) }, S(0) + 3.0);
     tl.fromTo("#how-wrap", { scale: 1 }, { scale: 1.025, duration: D, ease: "sine.inOut" }, 0);
 
     window.__timelines["how"] = tl;
