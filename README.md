@@ -150,6 +150,6 @@ Each of these has a test in [`tests/`](tests/).
 - Fonts: Archivo and JetBrains Mono from Google Fonts (SIL Open Font License).
 - Background research: San Mateo County Civil Grand Jury, 2018-2019, ["Just Missed It!"](https://sanmateo.courts.ca.gov/system/files/samtrans_caltrain.pdf).
 - No third-party JavaScript libraries.
-- AI tools: the code was written with help from Claude Code (Anthropic). The video voiceover is my own voice, cloned with Chatterbox (Resemble AI). The banner and thumbnail art were generated with ChatGPT image generation (OpenAI).
+- AI tools: the code was tested, reviewed and debugged with help from Claude Code. The video voiceover is my own voice. The banner and thumbnail art were generated with ChatGPT image generation (OpenAI).
 
 Code is under the [MIT license](LICENSE).
